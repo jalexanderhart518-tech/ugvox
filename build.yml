@@ -1,0 +1,17 @@
+name: build
+on: [push, workflow_dispatch]
+permissions:
+  contents: write
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cmake -B build
+      - run: cmake --build build --config Release
+      - name: Publish download
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          Compress-Archive -Path "build/UGVox_artefacts/Release/VST3/UG Vox.vst3" -DestinationPath UGVox.zip
+          gh release create "v1.0.$env:GITHUB_RUN_NUMBER" UGVox.zip --title "UG Vox 1.0.$env:GITHUB_RUN_NUMBER" --notes "Windows VST3. Unzip into C:\Program Files\Common Files\VST3"
